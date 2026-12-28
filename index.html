@@ -150,15 +150,16 @@
     <div class="target-box" id="targetDisplay">--</div>
 
     <a id="goBtn" class="btn btn-primary" href="#">立即进入预约平台</a>
+    <a id="fallbackBtn" class="btn btn-outline" href="#" style="display:none;">备用：实验室局域网入口</a>
     <button type="button" id="copyBtn" class="btn btn-outline">复制当前服务地址</button>
     <div id="copyToast" class="toast"></div>
 
     <div class="tips">
       <strong>如果一直转圈或打不开，请检查：</strong>
       <ol>
-        <li>手机是否已连接 <span id="wifiName">实验室局域网 Wi-Fi</span>（不要只用蜂窝流量）。</li>
+        <li>手机是否已开启 <span id="wifiName">Tailscale（或连接实验室 192.168.3.x 局域网 Wi-Fi）</span>。</li>
         <li>若使用微信扫码受限，请点右上角菜单选择「在浏览器打开」。</li>
-        <li>确认台架电脑已双击运行 <code>start_portal.bat</code> 且防火墙已放行端口。</li>
+        <li>若已连实验室 Wi-Fi 但未开 Tailscale，请点击上方「备用：实验室局域网入口」。</li>
       </ol>
     </div>
   </main>
@@ -171,17 +172,25 @@
     // =========================================================================
     const CONFIG = {
       deviceName: "电机综合测试台 · 预约平台",
-      targetUrl: "http://100.64.153.195:8765",  // <-- 改成 start_portal.bat 终端里显示的当前局域网地址
-      wifiHint: "实验室局域网 Wi-Fi",
+      targetUrl: "http://100.108.27.83:8765",    // <-- 当前常驻服务器（Tailscale 地址）
+      fallbackUrl: "http://192.168.3.5:8765",    // <-- 同台服务器的实验室局域网备用地址（留空则隐藏）
+      wifiHint: "Tailscale（或连接实验室 192.168.3.x 局域网 Wi-Fi）",
       autoRedirectDelayMs: 600
     };
 
     const target = CONFIG.targetUrl.trim();
+    const fallback = (CONFIG.fallbackUrl || "").trim();
     document.title = "正在前往 · " + CONFIG.deviceName;
     document.getElementById("deviceTitle").textContent = CONFIG.deviceName;
     document.getElementById("wifiName").textContent = CONFIG.wifiHint;
     document.getElementById("targetDisplay").textContent = target;
     document.getElementById("goBtn").href = target;
+    if (fallback && /^https?:\/\//i.test(fallback)) {
+      const fb = document.getElementById("fallbackBtn");
+      fb.href = fallback;
+      fb.textContent = "备用：局域网直连（" + fallback.replace(/^https?:\/\//i, "") + "）";
+      fb.style.display = "inline-flex";
+    }
 
     const isWeChat = /MicroMessenger/i.test(navigator.userAgent);
     if (isWeChat) {

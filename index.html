@@ -157,9 +157,9 @@
     <div class="tips">
       <strong>如果一直转圈或打不开，请检查：</strong>
       <ol>
-        <li>手机是否已开启 <span id="wifiName">Tailscale（或连接实验室 192.168.3.x 局域网 Wi-Fi）</span>。</li>
-        <li>若使用微信扫码受限，请点右上角菜单选择「在浏览器打开」。</li>
-        <li>若已连实验室 Wi-Fi 但未开 Tailscale，请点击上方「备用：实验室局域网入口」。</li>
+        <li>手机是否已连接 <span id="wifiName">校园网 Wi-Fi（或校外已开启 Tailscale）</span>。</li>
+        <li>若使用微信扫码受限，请点右上角菜单选择「在默认浏览器打开」。</li>
+        <li>若在校外访问，请开启 Tailscale 后点击上方「备用：Tailscale 校外入口」。</li>
       </ol>
     </div>
   </main>
@@ -171,10 +171,10 @@
     //  只需要修改下方 targetUrl 这一行并保存（Commit），贴在设备上的二维码永久有效！
     // =========================================================================
     const CONFIG = {
-      deviceName: "电机综合测试台 · 预约平台",
-      targetUrl: "http://100.108.27.83:8765",    // <-- 当前常驻服务器（Tailscale 地址）
-      fallbackUrl: "http://192.168.3.5:8765",    // <-- 同台服务器的实验室局域网备用地址（留空则隐藏）
-      wifiHint: "Tailscale（或连接实验室 192.168.3.x 局域网 Wi-Fi）",
+      deviceName: "400NM电机综合测试台 · 预约平台",
+      targetUrl: "http://114.214.211.245:8765",  // <-- 校园网直连地址（免 Tailscale，通过华为 AX3 UPnP 映射）
+      fallbackUrl: "http://100.108.27.83:8765",  // <-- 校外 Tailscale 备用地址（留空则隐藏）
+      wifiHint: "校园网 Wi-Fi（或校外开启 Tailscale）",
       autoRedirectDelayMs: 600
     };
 
@@ -188,7 +188,7 @@
     if (fallback && /^https?:\/\//i.test(fallback)) {
       const fb = document.getElementById("fallbackBtn");
       fb.href = fallback;
-      fb.textContent = "备用：局域网直连（" + fallback.replace(/^https?:\/\//i, "") + "）";
+      fb.textContent = "备用：Tailscale 校外入口（" + fallback.replace(/^https?:\/\//i, "") + "）";
       fb.style.display = "inline-flex";
     }
 
